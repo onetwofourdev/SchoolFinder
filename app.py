@@ -12,7 +12,50 @@ app = Flask(__name__)
 app.config.from_object(Config)
 Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
 init_db()
+def ensure_admin_from_env():
+    username = os.environ.get("ADMIN_USERNAME", "").strip().lower()
+    password = os.environ.get("ADMIN_PASSWORD", "")
+    full_name = os.environ.get("ADMIN_FULL_NAME", "SchoolFinder Admin")
 
+    if not username and not password:
+        return
+
+    if len(username) < 3 or len(password) < 8:
+        raise RuntimeError("Invalid admin environment variables")
+
+    conn = connect_db()
+
+    try:
+        user = conn.execute(
+            "SELECT id, role FROM users WHERE username = ?",
+            (username,)
+        ).fetchone()
+
+        password_hash = generate_password_hash(password)
+
+        if user:
+            if user["role"] != "admin":
+                raise RuntimeError("Admin username belongs to a student")
+
+            conn.execute(
+                "UPDATE users SET full_name=?, password_hash=? WHERE id=?",
+                (full_name, password_hash, user["id"])
+            )
+        else:
+            conn.execute(
+                """INSERT INTO users
+                (username, full_name, password_hash, role)
+                VALUES (?, ?, ?, 'admin')""",
+                (username, full_name, password_hash)
+            )
+
+        conn.commit()
+
+    finally:
+        conn.close()
+
+
+ensure_admin_from_env()
 CATEGORIES = [
     "کیف و کوله‌پشتی", "کتاب و دفتر", "لوازم‌التحریر", "لباس",
     "وسایل الکترونیکی", "بطری و ظرف غذا", "وسایل شخصی", "سایر"
