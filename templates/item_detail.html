@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}{{ item.title }} | SchoolFinder{% endblock %}
+{% block content %}
+<div class="back-row"><a href="{{ url_for('index') }}">← بازگشت به فهرست</a></div>
+<div class="detail-layout">
+ <div class="detail-image">{% if item.image %}<img src="{{ url_for('static',filename='uploads/'+item.image) }}" alt="{{ item.title }}">{% else %}<span>◇</span>{% endif %}</div>
+ <section class="panel detail-panel"><span class="pill">{{ item.category }}</span><h1>{{ item.title }}</h1><p class="detail-description">{{ item.description or 'توضیحی ثبت نشده است.' }}</p>
+ <dl class="details"><div><dt>محل پیدا شدن</dt><dd>{{ item.location or 'نامشخص' }}</dd></div><div><dt>تاریخ پیدا شدن</dt><dd>{{ item.found_date or 'نامشخص' }}</dd></div><div><dt>وضعیت</dt><dd>{{ 'در انتظار بررسی درخواست' if item.status=='pending' else 'قابل درخواست' }}</dd></div></dl>
+ {% if item.status == 'available' %}
+  {% if current_user and current_user.role == 'student' %}
+  <form method="post" action="{{ url_for('claim_item',item_id=item.id) }}" class="form-stack"><label>توضیح برای بررسی مالکیت<textarea name="message" rows="3" placeholder="نشانه‌ای که کمک می‌کند مالکیت وسیله بررسی شود..."></textarea></label><button class="button primary">ثبت درخواست دریافت</button></form>
+  {% elif not current_user %}<a class="button primary full" href="{{ url_for('login') }}">برای درخواست دریافت وارد شوید</a>{% else %}<p class="notice">حساب مدیر امکان ثبت درخواست دریافت ندارد.</p>{% endif %}
+ {% else %}<p class="notice">این وسیله فعلاً درخواست فعال دارد یا در دسترس نیست.</p>{% endif %}
+ <p class="privacy-note">برای حفظ حریم خصوصی، اطلاعات مالکیت و مشخصات درخواست‌دهندگان عمومی نمایش داده نمی‌شود.</p>
+ </section>
+</div>{% endblock %}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SchoolFinder | مدرسه‌یاب{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">S</span><span>SchoolFinder</span></a>
+  <nav class="main-nav">
+    <a href="{{ url_for('index') }}">وسایل پیدا شده</a>
+    {% if current_user %}
+      {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('admin_dashboard') }}">مدیریت</a>
+      {% else %}
+        <a href="{{ url_for('student_dashboard') }}">داشبورد من</a>
+        <a href="{{ url_for('report_lost') }}">گزارش گم‌شدن</a>
+      {% endif %}
+      <span class="user-chip">{{ current_user.full_name }}</span>
+      <a class="nav-cta ghost" href="{{ url_for('logout') }}">خروج</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">ورود</a>
+      <a class="nav-cta" href="{{ url_for('register') }}">ثبت‌نام</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="container">
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}<div class="flash-stack">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+{% block content %}{% endblock %}
+</main>
+<footer class="footer"><strong>SchoolFinder</strong><span>سامانه مدیریت اشیای گمشده مدرسه</span><small>نسخه نمایشی پروژه خوارزمی</small></footer>
+</body></html>

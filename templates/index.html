@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+ <div class="hero-content"><span class="eyebrow">سامانه اشیای گمشده مدرسه</span>
+ <h1>چیزی گم کردی؟<br><em>از اینجا دنبالش بگرد.</em></h1>
+ <p>وسایل پیدا شده مدرسه را جستجو کن؛ شاید چیزی که دنبالش هستی همین‌جا باشد.</p>
+ <a class="button light" href="#items">مشاهده وسایل <span>←</span></a></div>
+ <div class="hero-art"><div class="art-circle">⌕</div><div class="art-note">پیدا کردنش<br>آسان‌تر شده!</div></div>
+</section>
+<section class="section" id="items">
+ <div class="section-head"><div><span class="eyebrow dark">فهرست عمومی</span><h2>وسایل پیدا شده</h2><p>برای مشاهده و جستجو نیازی به حساب کاربری نیست.</p></div><span class="pill">{{ items|length }} مورد</span></div>
+ <form class="searchbar" method="get">
+  <label class="search-field"><span>⌕</span><input name="q" value="{{ q }}" placeholder="نام یا توضیح وسیله را بنویس..."></label>
+  <select name="category"><option value="">همه دسته‌بندی‌ها</option>{% for c in categories %}<option value="{{ c }}" {% if selected_category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <button class="button primary">جستجو</button>
+  {% if q or selected_category %}<a class="reset" href="{{ url_for('index') }}">پاک کردن</a>{% endif %}
+ </form>
+ {% if items %}<div class="item-grid">{% for item in items %}
+ <article class="item-card">
+  <a class="item-visual" href="{{ url_for('item_detail',item_id=item.id) }}">
+   {% if item.image %}<img src="{{ url_for('static',filename='uploads/'+item.image) }}" alt="{{ item.title }}">{% else %}<span class="visual-icon">◇</span>{% endif %}
+   <span class="visual-label">{{ item.category }}</span>
+  </a>
+  <div class="item-info"><h3><a href="{{ url_for('item_detail',item_id=item.id) }}">{{ item.title }}</a></h3><p>{{ item.description or 'توضیحی ثبت نشده است.' }}</p>
+   <div class="item-meta"><span>⌖ {{ item.location or 'محل نامشخص' }}</span><span>{{ item.found_date or 'تاریخ نامشخص' }}</span></div>
+   <a class="text-link" href="{{ url_for('item_detail',item_id=item.id) }}">مشاهده جزئیات <span>←</span></a>
+  </div>
+ </article>{% endfor %}</div>
+ {% else %}<div class="empty"><div>⌕</div><h3>موردی پیدا نشد</h3><p>عبارت جستجو یا دسته‌بندی را تغییر بده.</p><a href="{{ url_for('index') }}">نمایش همه وسایل</a></div>{% endif %}
+</section>
+<section class="info-strip"><div class="info-icon">✓</div><div><h3>تحویل امن و حضوری</h3><p>درخواست دریافت آنلاین ثبت می‌شود؛ تحویل نهایی فقط پس از بررسی مسئول مدرسه انجام خواهد شد.</p></div></section>
+{% endblock %}
